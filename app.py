@@ -1,8 +1,26 @@
-from ultralytics import YOLO
+from pathlib import Path
 
-model = YOLO("veritaderm.pt")
+try:
+    from ultralytics import YOLO
+except ModuleNotFoundError as exc:
+    if exc.name != "ultralytics":
+        raise
+    raise SystemExit(
+        "ultralytics is not installed in the active Python environment. "
+        "Run `python -m pip install -r requirements.txt`."
+    ) from exc
+
+PROJECT_DIR = Path(__file__).resolve().parent
+WEIGHTS_PATH = PROJECT_DIR / "veritaderm.pt"
+IMAGE_PATH = PROJECT_DIR / "image.png"
+
+model = YOLO(str(WEIGHTS_PATH))
 print(model.names)
 
-# apni_photo.jpg ki jagah image.png likho, kyunki tumhari photo ka yehi naam hai
-results = model.predict("image.png", conf=0.25, save=True)
+results = model.predict(
+    str(IMAGE_PATH),
+    conf=0.25,
+    save=True,
+    project=str(PROJECT_DIR / "runs"),
+)
 print("Ho gaya!")
