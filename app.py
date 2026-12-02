@@ -16,7 +16,6 @@ IMAGE_PATH = PROJECT_DIR / "image.png"
 
 model = YOLO(str(WEIGHTS_PATH))
 print(model.names)
-
 results = model.predict(
     str(IMAGE_PATH),
     conf=0.25,
