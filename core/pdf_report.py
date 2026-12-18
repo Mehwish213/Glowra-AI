@@ -203,3 +203,119 @@ def generate_pdf_report(report: dict, adv, recs: list[dict]) -> str:
 
     doc.build(story)
     return path
+
+
+def generate_post_procedure_pdf(report_payload: dict) -> str:
+    """Generate a structured Post-Procedure Recovery PDF summary."""
+    tmp = tempfile.NamedTemporaryFile(
+        mode="wb", suffix="_GLOWRA_AI_PostProcedure_Report.pdf", delete=False
+    )
+    tmp.close()
+    path = tmp.name
+
+    doc = SimpleDocTemplate(
+        path,
+        pagesize=letter,
+        leftMargin=0.6 * inch,
+        rightMargin=0.6 * inch,
+        topMargin=0.55 * inch,
+        bottomMargin=0.55 * inch,
+        title="GLOWRA-AI Post-Procedure Report",
+    )
+
+    styles = getSampleStyleSheet()
+    navy = colors.HexColor("#141E46")
+    pink = colors.HexColor("#E63E7A")
+    blush_bg = colors.HexColor("#FDEBF2")
+    cream_bg = colors.HexColor("#FFF9FB")
+    soft_border = colors.HexColor("#E8D3DF")
+
+    h1 = ParagraphStyle("PPH1", parent=styles["Heading1"], fontSize=18, leading=22, textColor=navy, spaceAfter=3)
+    h2 = ParagraphStyle("PPH2", parent=styles["Heading2"], fontSize=12.5, leading=16, textColor=pink, spaceBefore=12, spaceAfter=6)
+    body = ParagraphStyle("PPBody", parent=styles["BodyText"], fontSize=9.5, leading=13.5, textColor=colors.HexColor("#222842"))
+    small = ParagraphStyle("PPSmall", parent=styles["BodyText"], fontSize=8.5, leading=11.5, textColor=colors.HexColor("#5A627E"))
+
+    assessment = report_payload.get("assessment", {})
+    indicators = assessment.get("indicators", [])
+    recs = report_payload.get("recommendations", [])
+
+    story = [
+        _p("GLOWRA-AI — Post-Procedure Recovery Assessment", h1),
+        _p(f"Generated (UTC): {_e(report_payload.get('generated_at_utc', ''))}", small),
+        _p(_e(config.POST_PROC_DISCLAIMER), small),
+        Spacer(1, 8),
+        _p("1. Reported Procedure &amp; Baseline Context", h2),
+        _p(
+            f"<b>Procedure:</b> {_e(report_payload.get('procedure'))} &nbsp;|&nbsp; "
+            f"<b>Timeline:</b> {_e(report_payload.get('timeline'))} &nbsp;|&nbsp; "
+            f"<b>Area:</b> {_e(report_payload.get('treatment_area', 'Full face'))} &nbsp;|&nbsp; "
+            f"<b>Pain (0-10):</b> {_e(report_payload.get('pain_severity_0_to_10'))}",
+            body,
+        ),
+        _p(
+            f"<b>Comparison Basis:</b> {_e(assessment.get('comparison_basis', 'Baseline History Only'))} &nbsp;|&nbsp; "
+            f"<b>Progression:</b> {_e(report_payload.get('symptom_progression', 'Not sure'))}",
+            body,
+        ),
+        _p("2. Universal Baseline vs. Current Skin Comparison", h2),
+        _p(_e(assessment.get("visible_findings_summary", "")), body),
+        Spacer(1, 4),
+    ]
+    if indicators:
+        ind_rows = [[
+            _p("<b>Indicator</b>", body),
+            _p("<b>Severity</b>", body),
+            _p("<b>Baseline Status</b>", body),
+            _p("<b>Change</b>", body),
+            _p("<b>Relationship</b>", body),
+            _p("<b>Conf.</b>", body),
+        ]]
+        for ind in indicators:
+            ind_rows.append([
+                _p(_e(ind.get("indicator", "")), body),
+                _p(_e(str(ind.get("severity", "none")).capitalize()), body),
+                _p(_e(ind.get("baseline_status", "")), body),
+                _p(_e(ind.get("change_vs_baseline", "")), body),
+                _p(_e(ind.get("procedure_relationship", "")), body),
+                _p(_e(ind.get("confidence", "")), body),
+            ])
+        t_ind = Table(ind_rows, colWidths=[1.35 * inch, 0.75 * inch, 1.45 * inch, 1.15 * inch, 1.75 * inch, 0.75 * inch], hAlign="LEFT")
+        t_ind.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), blush_bg),
+            ("GRID", (0, 0), (-1, -1), 0.5, soft_border),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 5),
+        ]))
+        story.append(t_ind)
+    story.append(Spacer(1, 4))
+    story.append(_p(_e(assessment.get("temporary_vs_baseline_note", "")), body))
+    story.append(_p("3. Precautions &amp; Ingredients to Avoid", h2))
+    story.append(_p(f"<b>Avoid:</b> {_e(', '.join(assessment.get('ingredients_to_avoid', [])))}", body))
+    for p_item in assessment.get("precautions", []):
+        story.append(_p(f"• {_e(p_item)}", body))
+
+    story.append(_p("4. Gentle Recovery Product Options", h2))
+    if recs:
+        for r in recs:
+            t_card = Table(
+                [[[
+                    _p(f"<b>#{r['rank']} {_e(r.get('brand_name', ''))} — {_e(r.get('product_name', ''))}</b> (${r.get('price_usd', 0):.2f})", body),
+                    _p(_e(r.get("reasoning", "")), body),
+                ]]],
+                colWidths=[7.2 * inch],
+                hAlign="LEFT",
+            )
+            t_card.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, -1), cream_bg),
+                    ("BOX", (0, 0), (-1, -1), 0.6, soft_border),
+                    ("PADDING", (0, 0), (-1, -1), 8),
+                ])
+            )
+            story.append(t_card)
+            story.append(Spacer(1, 5))
+    else:
+        story.append(_p("Over-the-counter products paused or none recommended; follow your treating clinician's care instructions.", body))
+
+    doc.build(story)
+    return path

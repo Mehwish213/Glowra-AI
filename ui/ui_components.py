@@ -36,7 +36,7 @@ def pil_to_data_uri(img: Image.Image, max_side: int = 560) -> str:
 
 @lru_cache(maxsize=1)
 def _face_3d_data_uri() -> str:
-    p = Path(__file__).resolve().parent / "assets" / "face_3d.png"
+    p = config.BASE_DIR / "assets" / "face_3d.png"
     if not p.exists():
         return ""
     im = Image.open(p).convert("RGB")
@@ -50,13 +50,49 @@ def _face_3d_data_uri() -> str:
 def brand_header_html() -> str:
     return """
     <div class="sa-brand">
-      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex-shrink:0;">
-        <path d="M18 5C14.5 11.5 14.5 19.5 18 27C21.5 19.5 21.5 11.5 18 5Z" stroke="#141E46" stroke-width="1.8" fill="rgba(230,62,122,0.16)"/>
-        <path d="M18 27C11.5 23 7.5 17 8.5 10.5C13.5 12.5 16.5 18.5 18 27Z" stroke="#141E46" stroke-width="1.8" fill="rgba(253,235,242,0.75)"/>
-        <path d="M18 27C24.5 23 28.5 17 27.5 10.5C22.5 12.5 19.5 18.5 18 27Z" stroke="#141E46" stroke-width="1.8" fill="rgba(253,235,242,0.75)"/>
-        <path d="M7 26.5C12.5 29.5 23.5 29.5 29 26.5" stroke="#E63E7A" stroke-width="1.8" stroke-linecap="round"/>
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex-shrink:0;">
+        <defs>
+          <linearGradient id="glowraLogoGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#231F20"/>
+            <stop offset="55%" stop-color="#8B5E73"/>
+            <stop offset="100%" stop-color="#B84A6A"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#glowraLogoGrad)"/>
+        <path d="M18 7.5C18 7.5 12.5 14 12.5 18.5C12.5 21.54 14.96 24 18 24C21.04 24 23.5 21.54 23.5 18.5C23.5 14 18 7.5 18 7.5Z" fill="#FFFFFF" fill-opacity="0.95"/>
+        <circle cx="18" cy="19" r="2.2" fill="#B84A6A"/>
       </svg>
       <span class="sa-brand-text">GLOWRA-<span class="sa-brand-ai">AI</span></span>
+    </div>
+    """
+
+
+def render_post_proc_hero() -> str:
+    face_uri = _face_3d_data_uri()
+    face_el = (
+        f'<img src="{face_uri}" alt="Skin Recovery" style="width:185px; height:185px; object-fit:cover; border-radius:50%; border:4px solid #FFFFFF; box-shadow:0 12px 28px rgba(35,31,32,0.10);" />'
+        if face_uri
+        else ""
+    )
+    return f"""
+    <div class="sa-pp-hero">
+      <div>
+        <span class="sa-eyebrow">Post-Procedure Skin Assessment</span>
+        <h1 style="font-family:var(--sa-serif); font-size:clamp(30px, 3.6vw, 42px); font-weight:700; color:var(--sa-ink); margin:10px 0 8px; line-height:1.12;">
+          Track Your Skin Recovery
+        </h1>
+        <p style="font-size:14.5px; color:var(--sa-ink-soft); margin:0 0 16px; max-width:560px; line-height:1.55;">
+          Compare your skin condition before and after the procedure and get personalized insights.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <span style="background:#FFFFFF; border:1px solid var(--sa-border); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--sa-ink);">🛡️ Safe &amp; Reliable</span>
+          <span style="background:#FFFFFF; border:1px solid var(--sa-border); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--sa-ink);">✨ AI Powered</span>
+          <span style="background:#FFFFFF; border:1px solid var(--sa-border); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--sa-ink);">💗 Expert Care</span>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; align-items:center;">
+        {face_el}
+      </div>
     </div>
     """
 
@@ -187,7 +223,7 @@ def render_home_how_it_works() -> str:
         for num, title, desc in steps
     )
     return f"""
-    <div class="sa-card" style="margin-top:26px; padding:26px 28px;">
+    <div id="sa-how-it-works" class="sa-card" style="margin-top:26px; padding:26px 28px;">
       <div style="text-align:center; margin-bottom:20px;">
         <span style="font-family:var(--sa-serif); font-size:30px; font-weight:700; color:var(--sa-ink);">How It Works</span>
       </div>
@@ -202,6 +238,172 @@ def render_home_how_it_works() -> str:
       </div>
     </div>
     """
+
+
+# ===================================================================== SCREEN 2: ASSESSMENT (HERO, PREVIEW, QUALITY, FOOTER)
+def render_assessment_hero() -> str:
+    face_uri = _face_3d_data_uri()
+    face_el = (
+        f'<img src="{face_uri}" alt="Skin Assessment" style="width:190px; height:190px; object-fit:cover; border-radius:50%; border:4px solid #FFFFFF; box-shadow:0 12px 28px rgba(35,31,32,0.10);" />'
+        if face_uri
+        else ""
+    )
+    shield_svg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>'
+    sparkle_svg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>'
+    heart_svg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
+    return f"""
+    <div class="sa-pp-hero">
+      <div>
+        <span class="sa-eyebrow">✦ AI-Assisted Skin Assessment</span>
+        <h1 style="font-family:var(--sa-serif); font-size:clamp(30px, 3.6vw, 42px); font-weight:700; color:var(--sa-ink); margin:10px 0 8px; line-height:1.12;">
+          Understand Your Skin, Better.
+        </h1>
+        <p style="font-size:14.5px; color:var(--sa-ink-soft); margin:0 0 16px; max-width:560px; line-height:1.55;">
+          Upload a clear facial photo for quality-gated EfficientNet-B0 classification, Gemini visual cross-checking, and personalized Pakistani skincare picks.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFFFF; border:1px solid var(--sa-border); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--sa-ink);">{shield_svg} Quality-Gated</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFFFF; border:1px solid var(--sa-border); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--sa-ink);">{sparkle_svg} Dual AI Cross-Check</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFFFF; border:1px solid var(--sa-border); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--sa-ink);">{heart_svg} Personalized Routine</span>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; align-items:center;">
+        {face_el}
+      </div>
+    </div>
+    """
+
+
+def render_assessment_preview_html(img: Image.Image | None = None) -> str:
+    eye_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+    cam_svg = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8B5E73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>'
+    cls = "sa-assess-preview-card has-image" if img is not None else "sa-assess-preview-card"
+    if img is None:
+        body = f"""
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:18px 10px; border:1px dashed var(--sa-border); border-radius:12px; background:#FAF7F5;">
+          <div style="margin-bottom:8px;">{cam_svg}</div>
+          <div style="font-size:12.5px; font-weight:600; color:var(--sa-ink);">No photo selected</div>
+          <div style="font-size:11.5px; color:var(--sa-muted); margin-top:3px;">JPG, PNG, WEBP · Min 96×96px</div>
+        </div>
+        """
+        state_pill = '<span style="font-size:11px; color:var(--sa-muted); font-weight:600;">Empty</span>'
+    else:
+        uri = pil_to_data_uri(img, max_side=360)
+        w, h = img.size
+        body = f"""
+        <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:12px; background:#FAF7F5; border:1px solid var(--sa-border);">
+          <img src="{uri}" alt="Uploaded face preview" style="width:100%; max-height:165px; object-fit:cover; display:block;" />
+        </div>
+        """
+        state_pill = f'<span style="font-size:11px; color:#B84A6A; font-weight:700;">Selected · {w}×{h}px</span>'
+    return f"""
+    <div class="{cls}">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:7px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:7px;">
+          {eye_svg}
+          <span style="font-size:13.5px; font-weight:700; color:var(--sa-ink);">Image Preview</span>
+        </div>
+        {state_pill}
+      </div>
+      {body}
+    </div>
+    """
+
+
+def render_assessment_quality_html(
+    img: Image.Image | None = None,
+    quality_res=None,
+    face_found: bool | None = None,
+) -> str:
+    check_row = (
+        '<div style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--sa-ink);">'
+        '<span style="width:18px; height:18px; border-radius:50%; background:{bg}; color:{fg}; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0;">{icon}</span>'
+        '<span>{text}</span></div>'
+    )
+
+    if img is None or quality_res is None:
+        badge = '<span class="sa-assess-badge-idle">Waiting for Photo</span>'
+        rows = "".join([
+            check_row.format(bg="#FFFFFF", fg="#8B5E73", icon="•", text="Clear face or skin area"),
+            check_row.format(bg="#FFFFFF", fg="#8B5E73", icon="•", text="Balanced natural lighting"),
+            check_row.format(bg="#FFFFFF", fg="#8B5E73", icon="•", text="Minimum 96×96px resolution"),
+        ])
+        note = '<div style="font-size:11.5px; color:var(--sa-muted); margin-top:4px;">Instant OpenCV quality check runs as soon as you upload.</div>'
+    else:
+        w, h = img.size
+        size_ok = min(w, h) >= config.MIN_IMAGE_SIDE
+        light_ok = config.DARK_THRESHOLD <= quality_res.brightness <= config.BRIGHT_THRESHOLD
+        sharp_ok = quality_res.blur_score >= config.BLUR_THRESHOLD
+
+        if quality_res.passed:
+            badge = '<span class="sa-assess-badge-ok">Good Quality ✓</span>'
+            note = f'<div style="font-size:11.5px; color:#166534; margin-top:4px;">Ready for AI skin analysis ({w}×{h}px).</div>'
+        else:
+            badge = '<span class="sa-assess-badge-warn">Needs Attention ⚠️</span>'
+            note = f'<div style="font-size:11.5px; color:#92400E; margin-top:4px;">{_esc(quality_res.message)}</div>'
+
+        face_label = "Clear face detected" if face_found else "Close-up / skin frame"
+        rows = "".join([
+            check_row.format(
+                bg="#DCFCE7" if face_found else "#FCEBF1",
+                fg="#166534" if face_found else "#B84A6A",
+                icon="✓" if face_found else "i",
+                text=face_label,
+            ),
+            check_row.format(
+                bg="#DCFCE7" if light_ok else "#FEF3C7",
+                fg="#166534" if light_ok else "#92400E",
+                icon="✓" if light_ok else "!",
+                text=f"Good lighting ({quality_res.brightness:.0f})" if light_ok else f"Check lighting ({quality_res.brightness:.0f})",
+            ),
+            check_row.format(
+                bg="#DCFCE7" if (size_ok and sharp_ok) else "#FEF3C7",
+                fg="#166534" if (size_ok and sharp_ok) else "#92400E",
+                icon="✓" if (size_ok and sharp_ok) else "!",
+                text=f"Proper size & focus ({w}×{h}px)" if (size_ok and sharp_ok) else f"Check sharpness / size ({w}×{h}px)",
+            ),
+        ])
+
+    return f"""
+    <div class="sa-assess-quality-card">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="width:20px; height:20px; border-radius:50%; background:#B84A6A; color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">✓</span>
+        <span style="font-size:13.5px; font-weight:700; color:var(--sa-ink);">Image Quality Check</span>
+      </div>
+      {badge}
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:2px;">
+        {rows}
+      </div>
+      {note}
+    </div>
+    """
+
+
+def render_assessment_footer() -> str:
+    shield_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>'
+    eye_off_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+    sparkles_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>'
+    info_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B84A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+
+    items = [
+        (sparkles_svg, "GLOWRA-AI", "AI-assisted skin assessment"),
+        (eye_off_svg, "In-Session Processing", "Photos are not permanently stored by GLOWRA-AI"),
+        (shield_svg, "Gemini Vision Check", "Sent to Google Gemini API for visual verification"),
+        (info_svg, "Educational Disclaimer", "Not a medical diagnosis; consult a dermatologist"),
+    ]
+    cols = "".join(
+        f"""
+        <div style="display:flex; align-items:flex-start; gap:10px;">
+          <span style="width:34px; height:34px; border-radius:10px; background:#FFFFFF; border:1px solid var(--sa-border); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">{icon}</span>
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--sa-ink);">{title}</div>
+            <div style="font-size:11.5px; color:var(--sa-muted); line-height:1.4;">{sub}</div>
+          </div>
+        </div>
+        """
+        for icon, title, sub in items
+    )
+    return f'<div class="sa-assess-footer">{cols}</div>'
 
 
 # ===================================================================== SCREEN 2: ASSESSMENT LEFT
@@ -369,7 +571,7 @@ def render_scanning_stage(
           <div class="sa-stage-list">
             {''.join(stages_html)}
           </div>
-          {error_banner}
+          {error_banner or '<div style="margin-top:12px; padding:10px 14px; border-radius:12px; background:var(--sa-surface-soft); border:1px solid var(--sa-border); font-size:12.5px; color:var(--sa-ink-soft);">✨ This may take a few moments. Please do not close this tab.</div>'}
         </div>
       </div>
     </div>
@@ -400,18 +602,57 @@ def render_results_top_and_bars(
         """
 
     conf_pct = dc["confidence"] * 100.0
-    low_conf_badge = (
-        f'<span style="background:#FFE8EE; color:#9E174D; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">⚠️ Low Confidence (&lt;{config.LOW_CONFIDENCE_THRESHOLD:.0%})</span>'
-        if dc["low_confidence"]
-        else '<span style="background:#E8F7EE; color:#166534; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">✓ High Confidence</span>'
+    cc_status = (
+        "unable_to_verify"
+        if adv is None
+        else getattr(adv, "cross_check_status", "consistent" if adv.image_consistent_with_model else "inconsistent")
     )
 
-    if adv is None:
-        cross_badge = '<span style="background:#F3E8EE; color:var(--sa-muted); padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600;">Gemini Cross-Check Unavailable</span>'
-    elif adv.image_consistent_with_model:
-        cross_badge = '<span style="background:#E8F7EE; color:#166534; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600;">✅ AI Cross-Check: Consistent</span>'
+    if dc["low_confidence"]:
+        low_conf_badge = (
+            f'<span style="background:#FFE8EE; color:#9E174D; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">'
+            f'⚠️ Low Confidence (&lt;{config.LOW_CONFIDENCE_THRESHOLD:.0%})</span>'
+        )
+    elif cc_status == "inconsistent":
+        low_conf_badge = (
+            '<span style="background:#FFF3DF; color:#8A5300; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">'
+            '⚠️ Review Recommended (Cross-Check Disagrees)</span>'
+        )
+    elif cc_status == "unable_to_verify":
+        low_conf_badge = (
+            '<span style="background:#F3E8EE; color:var(--sa-muted); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">'
+            'ℹ️ Secondary Verification Pending</span>'
+        )
     else:
+        low_conf_badge = (
+            '<span style="background:#E8F7EE; color:#166534; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">'
+            '✓ High Confidence</span>'
+        )
+
+    cross_note_html = ""
+    if cc_status == "consistent":
+        cross_badge = '<span style="background:#E8F7EE; color:#166534; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600;">✅ AI Cross-Check: Consistent</span>'
+    elif cc_status == "inconsistent":
         cross_badge = '<span style="background:#FFF3DF; color:#8A5300; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600;">⚠️ AI Cross-Check: Inconsistent</span>'
+        alt = f" Possible alternative: {adv.alternative_possibility}." if adv and adv.alternative_possibility else ""
+        exp = (adv.consistency_explanation if adv and adv.consistency_explanation else "Secondary visual assessment disagrees with the classifier.")
+        cross_note_html = (
+            f'<div style="margin:8px 0 10px; padding:10px 12px; border-radius:12px; background:#FFF7ED; '
+            f'border:1px solid #FDBA74; color:#9A3412; font-size:13px; line-height:1.45;">'
+            f'<strong>Why it disagrees:</strong> {_esc(exp)}{_esc(alt)}</div>'
+        )
+    else:
+        cross_badge = '<span style="background:#F3E8EE; color:var(--sa-muted); padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:600;">ℹ️ AI Cross-Check: Unable to Verify</span>'
+        reason = (
+            adv.consistency_explanation
+            if adv and getattr(adv, "consistency_explanation", "")
+            else "Insufficient visual detail or secondary verification service was unavailable."
+        )
+        cross_note_html = (
+            f'<div style="margin:8px 0 10px; padding:10px 12px; border-radius:12px; background:rgba(243,232,238,0.65); '
+            f'border:1px solid var(--sa-border); color:var(--sa-ink-soft); font-size:13px; line-height:1.45;">'
+            f'<strong>Verification Note:</strong> {_esc(reason)}</div>'
+        )
 
     thumb_html = (
         f'<img src="{img_data_uri}" style="width:190px; height:190px; object-fit:cover; border-radius:22px; box-shadow:0 14px 32px rgba(20,30,70,0.18); border:3px solid #FFFFFF;" alt="Analyzed face"/>'
@@ -439,6 +680,14 @@ def render_results_top_and_bars(
             """
         )
 
+    alt_callout = ""
+    if cc_status == "inconsistent" and adv and getattr(adv, "alternative_possibility", ""):
+        alt_callout = (
+            f'<div style="display:inline-flex; align-items:center; gap:8px; margin:2px 0 8px; padding:6px 14px; '
+            f'border-radius:12px; background:#FCEBF1; border:1px solid #B84A6A; color:#231F20; font-size:13.5px; font-weight:700;">'
+            f'🔍 Visual Cross-Check Suggests: <span style="color:#B84A6A;">{_esc(adv.alternative_possibility)}</span></div>'
+        )
+
     return f"""
     {urgent_html}
     <div class="sa-dash-hero">
@@ -449,13 +698,15 @@ def render_results_top_and_bars(
           {low_conf_badge}
           {cross_badge}
         </div>
-        <div style="font-size:13px; color:var(--sa-muted); text-transform:uppercase; letter-spacing:0.05em;">Predicted Skin Condition</div>
-        <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin:4px 0 10px;">
+        <div style="font-size:13px; color:var(--sa-muted); text-transform:uppercase; letter-spacing:0.05em;">Predicted Skin Condition (EfficientNet-B0)</div>
+        <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin:4px 0 6px;">
           <span style="font-family:var(--sa-serif); font-size:44px; font-weight:700; color:var(--sa-ink); line-height:1;">
             {_esc(dc['class'])}
           </span>
-          <span style="font-size:22px; font-weight:700; color:#E63E7A;">{conf_pct:.1f}% Confidence</span>
+          <span style="font-size:22px; font-weight:700; color:#B84A6A;">{conf_pct:.1f}% Confidence</span>
         </div>
+        {alt_callout}
+        {cross_note_html}
         <p class="sa-subtitle" style="font-size:13.5px;">
           {_esc(config.DISCLAIMER)}
         </p>
@@ -625,13 +876,13 @@ def render_products_screen(recs: list[dict], adv) -> str:
     if am_steps or pm_steps:
         routine_html = f"""
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin:18px 0 6px;">
-          <div class="sa-mini-card" style="background:rgba(255,255,255,0.92);">
+          <div class="sa-mini-card">
             <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#E63E7A; margin-bottom:8px;">
               ☀️ Morning (AM) Routine
             </div>
             <ol style="margin:0 0 0 18px; padding:0; font-size:13.5px; color:var(--sa-ink); line-height:1.6;">{am_steps or '<li>Gentle cleanser & SPF</li>'}</ol>
           </div>
-          <div class="sa-mini-card" style="background:rgba(255,255,255,0.92);">
+          <div class="sa-mini-card">
             <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--sa-ink); margin-bottom:8px;">
               🌙 Evening (PM) Routine
             </div>
@@ -656,13 +907,63 @@ def render_products_screen(recs: list[dict], adv) -> str:
         brand = r.get("brand_name", "Pakistani Skincare")
         title = r.get("product_title", "Tailored Formulation")
         usage = r.get("usage_note", "")
-        q_term = quote_plus(f"{brand} {title}")
-        shop_naheed = f"https://www.naheed.pk/catalogsearch/result/?q={q_term}"
-        shop_google = f"https://www.google.com/search?q={quote_plus(brand + ' ' + title + ' buy Pakistan')}"
+        img_url = r.get("image_url")
+        pedestal_content = (
+            f'<img src="{_esc(img_url)}" alt="{_esc(title)}" style="max-height:160px; max-width:100%; object-fit:contain; border-radius:14px;" />'
+            if img_url
+            else _bottle_svg(role + " " + title, r["rank"])
+        )
+        price_disp = r.get("price_display") or "Price unavailable"
+        retailer = r.get("retailer") or "Unverified retailer"
+        avail = r.get("availability") or "Purchase link unavailable"
+        orig_note = ""
+        if r.get("is_imported") and r.get("original_price"):
+            orig_note = f"Imported · Orig ${r['original_price']:.2f} {r.get('original_currency', 'USD')}"
+            if r.get("fx_updated_at"):
+                orig_note += f" (FX: {r['fx_updated_at'][:16]})"
+        elif r.get("description"):
+            orig_note = r["description"][:110]
+
+        buy_url = r.get("purchase_url")
+        if buy_url:
+            cta_html = (
+                f'<a href="{_esc(buy_url)}" target="_blank" rel="noopener noreferrer" '
+                'style="display:block; width:100%; text-align:center; background:#141E46; color:#FFFFFF; text-decoration:none; '
+                'font-size:12.5px; font-weight:700; padding:10px 14px; border-radius:999px; margin-bottom:10px;">'
+                'Buy Now →</a>'
+            )
+        else:
+            cta_html = (
+                '<div style="width:100%; text-align:center; background:rgba(20,30,70,0.06); color:var(--sa-muted); '
+                'font-size:12px; font-weight:600; padding:9px 12px; border-radius:999px; margin-bottom:10px;">'
+                'Purchase link unavailable</div>'
+            )
+
+        multi_opts = r.get("retailer_options") or []
+        multi_html = ""
+        if len(multi_opts) > 1:
+            rows = "".join(
+                f'<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11.5px; margin-top:4px;">'
+                f'<span>{_esc(o["retailer"])} · <strong>{_esc(o["price_display"])}</strong> ({_esc(o["availability"])})</span>'
+                f'<a href="{_esc(o["purchase_url"])}" target="_blank" rel="noopener noreferrer" style="color:#E63E7A; font-weight:700; text-decoration:none;">Buy ↗</a>'
+                f'</div>'
+                for o in multi_opts
+            )
+            multi_html = f'<div style="margin-bottom:10px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.65); border:1px solid var(--sa-border);"><div style="font-size:11px; font-weight:700; color:var(--sa-muted);">Available Retailers</div>{rows}</div>'
+
+        role_low = (role + " " + title).lower()
+        if "cleans" in role_low or "wash" in role_low:
+            cat_key = "cleanser"
+        elif "spf" in role_low or "sun" in role_low:
+            cat_key = "sunscreen"
+        elif "moistur" in role_low or "cream" in role_low or "barrier" in role_low:
+            cat_key = "moisturizer"
+        else:
+            cat_key = "treatment"
 
         cards_html.append(
             f"""
-            <div class="sa-product-card">
+            <div class="sa-product-card" data-cat="{cat_key}">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                   <span style="background:{badge_bg}; color:#FFFFFF; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:999px;">
@@ -672,15 +973,23 @@ def render_products_screen(recs: list[dict], adv) -> str:
                 </div>
 
                 <div class="sa-bottle-pedestal">
-                  {_bottle_svg(role + " " + title, r["rank"])}
+                  {pedestal_content}
                 </div>
 
                 <div style="font-size:11.5px; text-transform:uppercase; letter-spacing:0.06em; color:#E63E7A; font-weight:700;">
                   {_esc(brand)}
                 </div>
-                <h3 style="font-family:var(--sa-serif); font-size:23px; font-weight:700; color:var(--sa-ink); margin:4px 0 8px; line-height:1.2;">
+                <h3 style="font-family:var(--sa-serif); font-size:23px; font-weight:700; color:var(--sa-ink); margin:4px 0 6px; line-height:1.2;">
                   {_esc(title)}
                 </h3>
+
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">
+                  <span style="font-size:18px; font-weight:800; color:var(--sa-ink);">{_esc(price_disp)}</span>
+                  <span style="font-size:11.5px; font-weight:600; color:var(--sa-muted);">{_esc(avail)}</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--sa-muted); margin-bottom:10px;">
+                  Retailer: <strong>{_esc(retailer)}</strong>{(' · ' + _esc(orig_note)) if orig_note else ''}
+                </div>
 
                 <p style="font-size:13.5px; color:var(--sa-ink-soft); line-height:1.55; margin:0 0 12px;">
                   {_esc(r['reasoning'])}
@@ -693,18 +1002,8 @@ def render_products_screen(recs: list[dict], adv) -> str:
               </div>
 
               <div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                  <a href="{shop_naheed}" target="_blank" rel="noopener noreferrer"
-                     style="flex:1; text-align:center; background:#141E46; color:#FFFFFF; text-decoration:none;
-                            font-size:12px; font-weight:700; padding:9px 12px; border-radius:999px;">
-                    Shop on Naheed.pk ↗
-                  </a>
-                  <a href="{shop_google}" target="_blank" rel="noopener noreferrer"
-                     style="flex:1; text-align:center; background:#FFFFFF; color:var(--sa-ink); text-decoration:none;
-                            border:1px solid rgba(20,30,70,0.18); font-size:12px; font-weight:700; padding:9px 12px; border-radius:999px;">
-                    Find in Pakistan ↗
-                  </a>
-                </div>
+                {cta_html}
+                {multi_html}
 
                 <details class="sa-details-drawer" open>
                   <summary>Usage &amp; Ingredients Guide ▾</summary>
@@ -731,7 +1030,26 @@ def render_products_screen(recs: list[dict], adv) -> str:
         else ""
     )
 
-    return header + routine_html + f'<div class="sa-products-grid">{"".join(cards_html)}</div>' + patch_html
+    filter_bar = """
+    <div class="sa-filter-bar" role="group" aria-label="Filter recommendations by category">
+      <button type="button" class="sa-filter-pill active" onclick="window.__saFilterProds && window.__saFilterProds('all', this)">All Picks</button>
+      <button type="button" class="sa-filter-pill" onclick="window.__saFilterProds && window.__saFilterProds('cleanser', this)">Cleansers</button>
+      <button type="button" class="sa-filter-pill" onclick="window.__saFilterProds && window.__saFilterProds('moisturizer', this)">Moisturizers</button>
+      <button type="button" class="sa-filter-pill" onclick="window.__saFilterProds && window.__saFilterProds('sunscreen', this)">Sunscreens</button>
+      <button type="button" class="sa-filter-pill" onclick="window.__saFilterProds && window.__saFilterProds('treatment', this)">Serums &amp; Treatments</button>
+    </div>
+    <script>
+      window.__saFilterProds = function(cat, btn) {
+        document.querySelectorAll('.sa-filter-pill').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        document.querySelectorAll('.sa-product-card[data-cat]').forEach(c => {
+          c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'flex' : 'none';
+        });
+      };
+    </script>
+    """
+
+    return header + routine_html + filter_bar + f'<div class="sa-products-grid">{"".join(cards_html)}</div>' + patch_html
 
 
 # ===================================================================== SCREEN 6: PRODUCT COMPATIBILITY CHECKER
@@ -761,24 +1079,31 @@ def render_compatibility_result(
     alt_html = ""
     alts = getattr(res, "safer_alternatives", None) or []
     if alts:
-        alt_cards = "".join(
-            f"""
+        def _alt_card(a):
+            buy = getattr(a, "purchase_url", None)
+            pdisp = getattr(a, "price_display", "") or "Price unavailable"
+            avail = getattr(a, "availability", "") or "Purchase link unavailable"
+            cta = (
+                f'<a href="{_esc(buy)}" target="_blank" rel="noopener noreferrer" '
+                'style="display:inline-block; text-align:center; background:#141E46; color:#FFFFFF; text-decoration:none; '
+                'font-size:11.5px; font-weight:700; padding:7px 10px; border-radius:999px;">Buy Now →</a>'
+                if buy
+                else '<span style="display:inline-block; text-align:center; background:rgba(20,30,70,0.06); color:var(--sa-muted); '
+                     'font-size:11.5px; font-weight:600; padding:7px 10px; border-radius:999px;">Purchase link unavailable</span>'
+            )
+            return f"""
             <div class="sa-mini-card" style="padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
               <div>
                 <div style="font-size:11px; font-weight:700; color:#E63E7A; text-transform:uppercase;">{_esc(a.brand_name)}</div>
                 <div style="font-weight:700; font-size:14.5px; color:var(--sa-ink); margin:2px 0;">{_esc(a.product_name)}</div>
-                <div style="font-size:12.5px; color:var(--sa-muted);">{_esc(a.category)}</div>
+                <div style="font-size:12.5px; color:var(--sa-muted);">{_esc(a.category)} · <strong>{_esc(pdisp)}</strong></div>
+                <div style="font-size:11.5px; color:var(--sa-muted); margin-top:2px;">{_esc(avail)}</div>
               </div>
-              <a href="https://www.naheed.pk/catalogsearch/result/?q={quote_plus(a.brand_name + ' ' + a.product_name)}"
-                 target="_blank" rel="noopener noreferrer"
-                 style="display:inline-block; text-align:center; background:#141E46; color:#FFFFFF; text-decoration:none;
-                        font-size:11.5px; font-weight:700; padding:7px 10px; border-radius:999px;">
-                Shop in Pakistan ↗
-              </a>
+              {cta}
             </div>
             """
-            for a in alts
-        )
+
+        alt_cards = "".join(_alt_card(a) for a in alts)
         alt_html = f"""
         <div style="margin-top:20px;">
           <h4 style="font-family:var(--sa-serif); font-size:22px; color:var(--sa-ink); margin:0 0 10px;">

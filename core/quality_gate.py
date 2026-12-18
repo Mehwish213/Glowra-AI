@@ -43,12 +43,11 @@ def assess_quality(img: Image.Image) -> QualityResult:
 
     gray = cv2.cvtColor(_to_bgr(img), cv2.COLOR_BGR2GRAY)
 
-    # Normalise resolution so the blur threshold means the same thing for a 640px
-    # selfie and a 4000px camera photo.
-    if w != config.QUALITY_REF_WIDTH:
+    # Only downscale large photos so the blur threshold is consistent; never upscale
+    # smaller photos (upscaling artificially softens edges and lowers Laplacian variance).
+    if w > config.QUALITY_REF_WIDTH:
         scale = config.QUALITY_REF_WIDTH / w
-        interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
-        gray_ref = cv2.resize(gray, (config.QUALITY_REF_WIDTH, max(1, int(h * scale))), interpolation=interp)
+        gray_ref = cv2.resize(gray, (config.QUALITY_REF_WIDTH, max(1, int(h * scale))), interpolation=cv2.INTER_AREA)
     else:
         gray_ref = gray
 
